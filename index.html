@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>おそらの雲と雨・おひさま（0.5歳以上・大きめ動き）</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(180deg, #DCEEFF 0%, #F5FAFF 65%, #FFFDF5 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    touch-action: manipulation;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  }
+
+  /* 画面いっぱいのタッチ領域 */
+  #touch-area {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+  }
+
+  /* PCでもしっかり大きく映えるステージ */
+  svg {
+    width: min(96vw, 90vh);
+    height: min(96vw, 90vh);
+    max-width: 860px;
+    max-height: 860px;
+    overflow: visible;
+  }
+
+  /* 雲ごとの大きめの浮遊アニメーション */
+  @keyframes float-left {
+    0%, 100% { transform: translate(0px, 0px); }
+    50% { transform: translate(7px, -13px); }
+  }
+  @keyframes float-center {
+    0%, 100% { transform: translate(0px, 0px); }
+    50% { transform: translate(-6px, -16px); }
+  }
+  @keyframes float-right {
+    0%, 100% { transform: translate(0px, 0px); }
+    50% { transform: translate(-7px, -12px); }
+  }
+
+  .float-l { animation: float-left 3.1s ease-in-out infinite; }
+  .float-c { animation: float-center 3.4s ease-in-out infinite; }
+  .float-r { animation: float-right 3.2s ease-in-out infinite; }
+
+  /* 雲の色変化と大きめのふくらみ */
+  .cloud-fill {
+    transition: fill 0.45s ease, stroke 0.45s ease;
+  }
+
+  .cloud-puff {
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .state-blue .cloud-puff {
+    transform: scale(1.16);
+  }
+
+  .state-warm .cloud-puff {
+    transform: scale(1.3);
+  }
+
+  /* 出現時のワンアクション（ぱっと大きく広がりながら浮かぶ） */
+  @keyframes pop-emerge {
+    0% {
+      opacity: 0;
+      transform: translateY(28px) scale(0.35);
+    }
+    65% {
+      opacity: 1;
+      transform: translateY(-12px) scale(1.14);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0px) scale(1.06);
+    }
+  }
+
+  .emergent {
+    opacity: 0;
+    transform: translateY(28px) scale(0.35);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.35s ease, opacity 0.25s ease;
+  }
+
+  .state-warm .emergent {
+    opacity: 1;
+    transform: translateY(0px) scale(1.06);
+    animation: pop-emerge 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  /* 出現後の大きめなふわっとゆらぎ */
+  @keyframes big-drift {
+    0%, 100% { transform: translate(0px, 0px) scale(1.06) rotate(0deg); }
+    50% { transform: translate(0px, -12px) scale(1.12) rotate(2.5deg); }
+  }
+
+  .state-warm .drift-loop {
+    animation: pop-emerge 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+               big-drift 2.8s ease-in-out 0.65s infinite;
+  }
+
+  /* 雨粒の大きめ＆しっかり見える落下ループ */
+  @keyframes rain-fall-big {
+    0% { transform: translateY(-6px) scale(0.95); opacity: 0.95; }
+    100% { transform: translateY(44px) scale(1.08); opacity: 0; }
+  }
+
+  .state-warm .rain-drop {
+    animation: rain-fall-big 1.25s ease-in infinite;
+  }
+  .state-warm .rain-drop:nth-child(2) { animation-delay: 0.35s; }
+  .state-warm .rain-drop:nth-child(3) { animation-delay: 0.7s; }
+</style>
+</head>
+<body>
+
+<div id="touch-area" role="button" aria-label="おそらの雲をさわる">
+  <svg viewBox="0 0 600 500" id="sky-scene">
+
+    <!-- 左の雲：雨粒＆お星さま -->
+    <g id="cloud-left-wrapper" class="float-l">
+      <g id="cloud-left" class="state-white">
+        <!-- 雨粒 -->
+        <g class="emergent">
+          <path class="rain-drop" d="M122 268 Q115 282 122 290 Q129 282 122 268 Z" fill="#4EA8DE" />
+          <path class="rain-drop" d="M150 274 Q143 288 150 296 Q157 288 150 274 Z" fill="#4EA8DE" />
+          <path class="rain-drop" d="M178 268 Q171 282 178 290 Q185 282 178 268 Z" fill="#4EA8DE" />
+        </g>
+
+        <!-- お星さま -->
+        <g class="emergent drift-loop">
+          <polygon points="150,104 158,123 179,126 164,140 168,161 150,150 132,161 136,140 121,126 142,123"
+                   fill="#FFE066" stroke="#F4B41A" stroke-width="2.5" stroke-linejoin="round" />
+        </g>
+
+        <!-- 雲本体（左） -->
+        <g class="cloud-puff">
+          <circle cx="122" cy="222" r="28" class="cloud-fill" fill="#FFFFFF" stroke="#C8E0F4" stroke-width="3.5" />
+          <circle cx="150" cy="208" r="36" class="cloud-fill" fill="#FFFFFF" stroke="#C8E0F4" stroke-width="3.5" />
+          <circle cx="180" cy="222" r="28" class="cloud-fill" fill="#FFFFFF" stroke="#C8E0F4" stroke-width="3.5" />
+          <rect x="122" y="218" width="58" height="32" rx="16" class="cloud-fill" fill="#FFFFFF" />
+          <line x1="126" y1="250" x2="176" y2="250" class="cloud-fill" stroke="#C8E0F4" stroke-width="3.5" stroke-linecap="round" />
+        </g>
+      </g>
+    </g>
+
+    <!-- 中央の雲：おひさま -->
+    <g id="cloud-center-wrapper" class="float-c">
+      <g id="cloud-center" class="state-white">
+        <!-- おひさま -->
+        <g class="emergent drift-loop">
+          <circle cx="300" cy="126" r="38" fill="#FFD166" stroke="#F4A261" stroke-width="3.5" />
+          <!-- 光線 -->
+          <line x1="300" y1="70" x2="300" y2="82" stroke="#FFB703" stroke-width="5" stroke-linecap="round" />
+          <line x1="258" y1="86" x2="267" y2="95" stroke="#FFB703" stroke-width="5" stroke-linecap="round" />
+          <line x1="342" y1="86" x2="333" y2="95" stroke="#FFB703" stroke-width="5" stroke-linecap="round" />
+          <line x1="240" y1="126" x2="252" y2="126" stroke="#FFB703" stroke-width="5" stroke-linecap="round" />
+          <line x1="348" y1="126" x2="360" y2="126" stroke="#FFB703" stroke-width="5" stroke-linecap="round" />
+          <!-- にっこりお顔 -->
+          <circle cx="288" cy="124" r="3.6" fill="#5C4033" />
+          <circle cx="312" cy="124" r="3.6" fill="#5C4033" />
+          <path d="M292 134 Q300 141 308 134" stroke="#5C4033" stroke-width="3" stroke-linecap="round" fill="none" />
+        </g>
+
+        <!-- 雲本体（中央） -->
+        <g class="cloud-puff">
+          <circle cx="264" cy="206" r="32" class="cloud-fill" fill="#FFFFFF" stroke="#C8E0F4" stroke-width="3.5" />
+          <circle cx="300" cy="188" r="42" class="cloud-fill" fill="#FFFFFF" stroke="#C8E0F4" stroke-width="3.5" />
+          <circle cx="336" cy="206" r="32" class="cloud-fill" fill="#FFFFFF" stroke="#C8E0F4" stroke-width="3.5" />
+          <rect x="264" y="202" width="72" height="36" rx="18" class="cloud-fill" fill="#FFFFFF" />
+          <line x1="268" y1="238" x2="332" y2="238" class="cloud-fill" stroke="#C8E0F4" stroke-width="3.5" stroke-linecap="round" />
+        </g>
+      </g>
+    </g>
+
+    <!-- 右の雲：虹 -->
+    <g id="cloud-right-wrapper" class="float-r">
+      <g id="cloud-right" class="state-white">
+        <!-- 虹のアーチ -->
+        <g class="emergent drift-loop">
+          <path d="M398 218 A52 52 0 0 1 502 218" stroke="#FF758F" stroke-width="8" stroke-linecap="round" fill="none" />
+          <path d="M406 218 A44 44 0 0 1 494 218" stroke="#FFC93C" stroke-width="8" stroke-linecap="round" fill="none" />
+          <path d="M414 218 A36 36 0 0 1 486 218" stroke="#6BCB77" stroke-width="8" stroke-linecap="round" fill="none" />
+          <path d="M422 218 A28 28 0 0 1 478 218" stroke="#4D96FF" stroke-width="8" stroke-linecap="round" fill="none" />
+        </g>
+
+        <!-- 雲本体（右） -->
+        <g class="cloud-puff">
+          <circle cx="420" cy="236" r="28" class="cloud-fill" fill="#FFFFFF" stroke="#C8E0F4" stroke-width="3.5" />
+          <circle cx="450" cy="222" r="36" class="cloud-fill" fill="#FFFFFF" stroke="#C8E0F4" stroke-width="3.5" />
+          <circle cx="480" cy="236" r="28" class="cloud-fill" fill="#FFFFFF" stroke="#C8E0F4" stroke-width="3.5" />
+          <rect x="420" y="232" width="60" height="32" rx="16" class="cloud-fill" fill="#FFFFFF" />
+          <line x1="424" y1="264" x2="476" y2="264" class="cloud-fill" stroke="#C8E0F4" stroke-width="3.5" stroke-linecap="round" />
+        </g>
+      </g>
+    </g>
+
+  </svg>
+</div>
+
+<script>
+  const touchArea = document.getElementById('touch-area');
+  const svgScene = document.getElementById('sky-scene');
+
+  const cloudConfigs = [
+    {
+      el: document.getElementById('cloud-left'),
+      cx: 150,
+      cy: 225,
+      finalColor: '#FFC2D9',
+      finalStroke: '#F284A9',
+      chord: [523.25, 659.25, 783.99]
+    },
+    {
+      el: document.getElementById('cloud-center'),
+      cx: 300,
+      cy: 208,
+      finalColor: '#FFEE93',
+      finalStroke: '#F2B84B',
+      chord: [587.33, 739.99, 880.00]
+    },
+    {
+      el: document.getElementById('cloud-right'),
+      cx: 450,
+      cy: 238,
+      finalColor: '#FFD19A',
+      finalStroke: '#F0944D',
+      chord: [659.25, 783.99, 1046.50]
+    }
+  ];
+
+  const states = [0, 0, 0];
+  let nextCloudIdx = 0;
+  let isLocked = false;
+  let audioCtx = null;
+
+  function setCloudColors(cfg, fill, stroke) {
+    cfg.el.querySelectorAll('.cloud-fill').forEach(node => {
+      node.setAttribute('fill', fill);
+      if (node.hasAttribute('stroke')) {
+        node.setAttribute('stroke', stroke);
+      }
+    });
+  }
+
+  function playGentleSound(type, chord) {
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+
+      const playSoftNote = (freq, start, dur, peak = 0.15) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(peak, start + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.03);
+      };
+
+      if (type === 'toBlue') {
+        playSoftNote(440, now, 0.36, 0.14);
+        playSoftNote(554.37, now + 0.08, 0.4, 0.12);
+      } else if (type === 'emerge') {
+        chord.forEach((f, idx) => {
+          playSoftNote(f, now + idx * 0.09, 0.58, 0.13);
+        });
+      } else if (type === 'reset') {
+        playSoftNote(523.25, now, 0.28, 0.11);
+        playSoftNote(392.00, now + 0.08, 0.32, 0.1);
+      }
+    } catch (e) {}
+  }
+
+  function lockTemporarily() {
+    isLocked = true;
+    const duration = Math.floor(Math.random() * 401) + 400;
+    setTimeout(() => {
+      isLocked = false;
+    }, duration);
+  }
+
+  function pickTargetCloudIndex(clientX, clientY) {
+    if (typeof clientX === 'number' && typeof clientY === 'number') {
+      const rect = svgScene.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const svgX = ((clientX - rect.left) / rect.width) * 600;
+        const svgY = ((clientY - rect.top) / rect.height) * 500;
+
+        let bestIdx = 0;
+        let minDist = Infinity;
+        cloudConfigs.forEach((cfg, idx) => {
+          const dx = svgX - cfg.cx;
+          const dy = svgY - cfg.cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < minDist) {
+            minDist = dist;
+            bestIdx = idx;
+          }
+        });
+        return bestIdx;
+      }
+    }
+    const idx = nextCloudIdx;
+    nextCloudIdx = (nextCloudIdx + 1) % cloudConfigs.length;
+    return idx;
+  }
+
+  function handleInteract(e) {
+    if (e) e.preventDefault();
+    if (isLocked) return;
+
+    lockTemporarily();
+
+    const idx = pickTargetCloudIndex(e?.clientX, e?.clientY);
+    const cfg = cloudConfigs[idx];
+    const currentState = states[idx];
+
+    if (currentState === 0) {
+      setCloudColors(cfg, '#9BD8FA', '#69BEFA');
+      cfg.el.classList.remove('state-white', 'state-warm');
+      cfg.el.classList.add('state-blue');
+      playGentleSound('toBlue', cfg.chord);
+      states[idx] = 1;
+
+    } else if (currentState === 1) {
+      setCloudColors(cfg, cfg.finalColor, cfg.finalStroke);
+      cfg.el.classList.remove('state-blue');
+      cfg.el.classList.add('state-warm');
+      playGentleSound('emerge', cfg.chord);
+      states[idx] = 2;
+
+    } else {
+      setCloudColors(cfg, '#FFFFFF', '#C8E0F4');
+      cfg.el.classList.remove('state-blue', 'state-warm');
+      cfg.el.classList.add('state-white');
+      playGentleSound('reset', cfg.chord);
+      states[idx] = 0;
+    }
+  }
+
+  touchArea.addEventListener('pointerdown', handleInteract);
+</script>
+
+</body>
+</html>
